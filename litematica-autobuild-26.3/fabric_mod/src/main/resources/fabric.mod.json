@@ -2,9 +2,9 @@
   "schemaVersion": 1,
   "id": "autobuild_rust",
   "version": "${version}",
-  "name": "AutoBuild Rust Core",
-  "description": "Mod tự động xây kết hợp lõi Rust JNI (chunked HashMap, bottom-up, rate-limit) cho Minecraft 26.3.",
-  "authors": ["User"],
+  "name": "AutoBuild VN (Rust Core)",
+  "description": "Mod tự động xây tiếng Việt (cấu trúc mô-đun không cần Meteor), đọc trực tiếp .litematic và tối ưu bằng lõi Rust JNI cho Minecraft 26.3.",
+  "authors": ["Duydepzai123"],
   "license": "MIT",
   "environment": "client",
   "entrypoints": {
