@@ -1,0 +1,70 @@
+plugins {
+    id 'net.fabricmc.fabric-loom' version "${loom_version}"
+    id 'maven-publish'
+}
+
+version = project.mod_version
+group = project.maven_group
+
+base {
+    archivesName = project.archives_base_name
+}
+
+repositories {
+    // Mở comment nếu muốn tải Litematica / MaLiLib trực tiếp từ Modrinth Maven
+    // exclusiveContent {
+    //     forRepository {
+    //         maven {
+    //             name = "Modrinth"
+    //             url = "https://api.modrinth.com/maven"
+    //         }
+    //     }
+    //     filter {
+    //         includeGroup "maven.modrinth"
+    //     }
+    // }
+}
+
+dependencies {
+    // Minecraft 26.3 không còn obfuscated -> không cần dòng mappings và dùng implementation/compileOnly
+    minecraft "com.mojang:minecraft:${project.minecraft_version}"
+    implementation "net.fabricmc:fabric-loader:${project.loader_version}"
+    implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+
+    // Nếu đã tải file .jar của malilib & litematica 26.3 bỏ vào thư mục fabric_mod/libs/
+    // thì mở comment dòng dưới để tích hợp trực tiếp API của Litematica:
+    // compileOnly fileTree(dir: 'libs', include: ['*.jar'])
+}
+
+processResources {
+    inputs.property "version", project.version
+    inputs.property "minecraft_version", project.minecraft_version
+    inputs.property "loader_version", project.loader_version
+
+    filesMatching("fabric.mod.json") {
+        expand(
+            "version": project.version,
+            "minecraft_version": project.minecraft_version,
+            "loader_version": project.loader_version
+        )
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    // Minecraft 26.3 yêu cầu Java 25 (không phải JDK 21 như hướng dẫn cũ)
+    it.options.release = 25
+    it.options.encoding = "UTF-8"
+}
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_25
+    targetCompatibility = JavaVersion.VERSION_25
+    withSourcesJar()
+}
+
+jar {
+    inputs.property "archivesName", project.base.archivesName
+    from("LICENSE") {
+        rename { "${it}_${inputs.properties.archivesName}" }
+    }
+}

@@ -1,0 +1,7 @@
+Đặt file thư viện native đã build vào thư mục này trước khi chạy ./gradlew build:
+- Windows: litematica_autobuild_core.dll
+- Linux:   liblitematica_autobuild_core.so
+- macOS:   liblitematica_autobuild_core.dylib
+
+File build được tạo tự động ở:
+  rust_core/target/release/
