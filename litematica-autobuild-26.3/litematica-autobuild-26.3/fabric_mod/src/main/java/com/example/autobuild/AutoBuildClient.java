@@ -169,7 +169,7 @@ public class AutoBuildClient implements ClientModInitializer {
 
     public static void sendChat(Minecraft client, String msg) {
         if (client.player != null) {
-            client.player.displayClientMessage(Component.literal(msg), false);
+            client.player.sendSystemMessage(Component.literal(msg));
         }
     }
 }
