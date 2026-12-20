@@ -14,6 +14,49 @@ jobs:
 
       - name: Unzip Baritone source if uploaded as zip
         run: |
+          ZIP_FILE="$(find . -maxdepth 2 -iname 'baritone*.zip' | head -n 1)"
+          if [ -n "$ZIP_FILE" ]; then
+            echo "Đang giải nén: $ZIP_FILE"
+            unzip -q -o "$ZIP_FILE"
+          fi
+
+      - name: Find Baritone project directory
+        id: find_dir
+        run: |
+          GRADLEW_PATH="$(find . -maxdepth 4 -name gradlew | head -n 1)"
+          if [ -z "$GRADLEW_PATH" ]; then
+            echo "::error::Không tìm thấy file gradlew hoặc baritone*.zip trong repo!"
+            exit 1
+          fi
+          PROJECT_DIR="$(dirname "$GRADLEW_PATH")"
+          echo "dir=$PROJECT_DIR" >> "$GITHUB_OUTPUT"
+          echo "Đã tìm thấy dự án tại: $PROJECT_DIR"
+
+      - name: Set up JDK 25 (Zulu)
+        uses: actions/setup-java@v4
+        with:
+          java-version: '25'
+          distribution: 'zulu'
+          cache: gradle
+
+      - name: Grant execute permission for gradlew
+        working-directory: ${{ steps.find_dir.outputs.dir }}
+        run: chmod +x gradlew
+
+      - name: Build with Gradle
+        working-directory: ${{ steps.find_dir.outputs.dir }}
+        run: ./gradlew build -Pmod_version="1.20.0-vi"
+
+      - name: Upload Baritone JARs
+        uses: actions/upload-artifact@v4
+        with:
+          name: baritone-1.20.0-vi-jars
+          path: ${{ steps.find_dir.outputs.dir }}/dist/
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Unzip Baritone source if uploaded as zip
+        run: |
           if [ -f "baritone-1.20.0-vietnamese.zip" ]; then
             echo "Đang giải nén baritone-1.20.0-vietnamese.zip..."
             unzip -q -o baritone-1.20.0-vietnamese.zip
