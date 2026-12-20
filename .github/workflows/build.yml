@@ -1,111 +1,34 @@
-name: Build Fabric 26.3 Mod (.jar + Rust natives)
+name: Build Baritone 1.20.0 Vietnamese (Fabric 26.3)
 
 on:
   push:
     branches: [ main, master ]
   workflow_dispatch:
 
-env:
-  PROJECT_DIR: litematica-autobuild-26.3
-
 jobs:
-  build-windows-native:
-    name: Build Rust DLL (Windows)
-    runs-on: windows-latest
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Install Rust stable toolchain
-        uses: dtolnay/rust-toolchain@stable
-
-      - name: Cache Cargo dependencies
-        uses: Swatinem/rust-cache@v2
-        with:
-          workspaces: ${{ env.PROJECT_DIR }}/rust_core
-
-      - name: Run Rust unit tests
-        working-directory: ${{ env.PROJECT_DIR }}/rust_core
-        run: cargo test
-
-      - name: Build release DLL
-        working-directory: ${{ env.PROJECT_DIR }}/rust_core
-        run: cargo build --release
-
-      - name: Upload Windows DLL
-        uses: actions/upload-artifact@v4
-        with:
-          name: native-windows
-          path: ${{ env.PROJECT_DIR }}/rust_core/target/release/litematica_autobuild_core.dll
-
-  build-linux-native:
-    name: Build Rust SO (Linux)
+  build:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Install Rust stable toolchain
-        uses: dtolnay/rust-toolchain@stable
-
-      - name: Cache Cargo dependencies
-        uses: Swatinem/rust-cache@v2
-        with:
-          workspaces: ${{ env.PROJECT_DIR }}/rust_core
-
-      - name: Run Rust unit tests
-        working-directory: ${{ env.PROJECT_DIR }}/rust_core
-        run: cargo test
-
-      - name: Build release SO
-        working-directory: ${{ env.PROJECT_DIR }}/rust_core
-        run: cargo build --release
-
-      - name: Upload Linux SO
-        uses: actions/upload-artifact@v4
-        with:
-          name: native-linux
-          path: ${{ env.PROJECT_DIR }}/rust_core/target/release/liblitematica_autobuild_core.so
-
-  build-mod:
-    name: Build Fabric 26.3 JAR (Java 25)
-    runs-on: ubuntu-latest
-    needs: [ build-windows-native, build-linux-native ]
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Download Windows DLL
-        uses: actions/download-artifact@v4
-        with:
-          name: native-windows
-          path: ${{ env.PROJECT_DIR }}/fabric_mod/src/main/resources/natives
-
-      - name: Download Linux SO
-        uses: actions/download-artifact@v4
-        with:
-          name: native-linux
-          path: ${{ env.PROJECT_DIR }}/fabric_mod/src/main/resources/natives
-
-      - name: Set up JDK 25
+      - name: Set up JDK 25 (Zulu)
         uses: actions/setup-java@v4
         with:
-          distribution: temurin
           java-version: '25'
+          distribution: 'zulu'
+          cache: gradle
 
-      - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: current
+      - name: Grant execute permission for gradlew
+        working-directory: baritone-1.20.0
+        run: chmod +x gradlew
 
-      - name: Build Fabric Mod JAR
-        working-directory: ${{ env.PROJECT_DIR }}/fabric_mod
-        run: gradle build --no-daemon
+      - name: Build with Gradle
+        working-directory: baritone-1.20.0
+        run: ./gradlew build -Pmod_version="1.20.0-vi"
 
-      - name: Upload Mod JAR Artifact
+      - name: Upload Baritone JARs
         uses: actions/upload-artifact@v4
         with:
-          name: litematica-autobuild-rust-26.3-jar
-          path: |
-            ${{ env.PROJECT_DIR }}/fabric_mod/build/libs/*.jar
-            !${{ env.PROJECT_DIR }}/fabric_mod/build/libs/*-sources.jar
+          name: baritone-1.20.0-vi-jars
+          path: baritone-1.20.0/dist/
