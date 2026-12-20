@@ -22,13 +22,6 @@ import net.minecraft.world.phys.Vec3;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-/**
- * Entrypoint client cho Fabric 26.3 (Mojang mappings, Java 25).
- * v0.3.0:
- * - Đăng ký bộ lệnh /ab qua ClientCommandRegistrationCallback + ClientCommands
- * - Hỗ trợ 2 chế độ đặt: SURVIVAL (tìm item hotbar + useItemOn) và SETBLOCK (OP/Sáng tạo)
- * - Tự động dọn hàng đợi Rust khi DISCONNECT khỏi server
- */
 public class AutoBuildClient implements ClientModInitializer {
     private static final Logger LOGGER = LoggerFactory.getLogger("autobuild-rust");
 
@@ -40,8 +33,8 @@ public class AutoBuildClient implements ClientModInitializer {
     public static volatile boolean enabled = false;
     public static volatile PlaceMode mode = PlaceMode.SURVIVAL;
     public static volatile double reach = 4.5;
-    public static volatile int maxPerTick = 2;     // An toàn chống kick trên server Paper
-    public static volatile int tickInterval = 2;   // Đặt mỗi 2 tick
+    public static volatile int maxPerTick = 2;
+    public static volatile int tickInterval = 2;
     public static volatile long placedCount = 0;
 
     @Override
@@ -53,10 +46,8 @@ public class AutoBuildClient implements ClientModInitializer {
             LOGGER.info("AutoBuild Rust 26.3 (v0.3.0) đã khởi tạo thành công!");
         }
 
-        // Đăng ký bộ lệnh client /ab
         ClientCommandRegistrationCallback.EVENT.register(AutoBuildCommands::register);
 
-        // Luôn dọn sạch hàng đợi khi thoát server / đổi thế giới
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
             enabled = false;
             placedCount = 0;
@@ -86,7 +77,6 @@ public class AutoBuildClient implements ClientModInitializer {
             return;
         }
 
-        // Đọc từng cụm 4 số: [x, y, z, blockId]
         for (int i = 0; i + 3 < nextBlocks.length; i += 4) {
             int x = nextBlocks[i];
             int y = nextBlocks[i + 1];
@@ -126,7 +116,6 @@ public class AutoBuildClient implements ClientModInitializer {
             return;
         }
 
-        // Chế độ SURVIVAL: tìm item tương ứng trên hotbar (slot 0..8)
         if (client.gameMode == null) {
             return;
         }
@@ -150,7 +139,6 @@ public class AutoBuildClient implements ClientModInitializer {
         Vec3 hitVec = new Vec3(x + 0.5, y + 0.5, z + 0.5);
         BlockHitResult hit = new BlockHitResult(hitVec, Direction.UP, pos, false);
         client.gameMode.useItemOn(client.player, InteractionHand.MAIN_HAND, hit);
-        client.player.swing(InteractionHand.MAIN_HAND);
         placedCount++;
     }
 
@@ -169,7 +157,7 @@ public class AutoBuildClient implements ClientModInitializer {
 
     public static void sendChat(Minecraft client, String msg) {
         if (client.player != null) {
-            client.player.displayClientMessage(Component.literal(msg), false);
+            client.player.sendSystemMessage(Component.literal(msg));
         }
     }
 }
