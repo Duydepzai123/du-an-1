@@ -1,8 +1,3 @@
-
-
-
-Biểu tượng YML
-build
 name: Build Baritone 1.20.0 Vietnamese (Fabric 26.3)
 
 on:
@@ -17,12 +12,19 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Unzip Baritone source if uploaded as zip
+        run: |
+          if [ -f "baritone-1.20.0-vietnamese.zip" ]; then
+            echo "Đang giải nén baritone-1.20.0-vietnamese.zip..."
+            unzip -q -o baritone-1.20.0-vietnamese.zip
+          fi
+
       - name: Find Baritone project directory
         id: find_dir
         run: |
           GRADLEW_PATH="$(find . -maxdepth 4 -name gradlew | head -n 1)"
           if [ -z "$GRADLEW_PATH" ]; then
-            echo "::error::Không tìm thấy file gradlew trong repo! Hãy kiểm tra đã tải mã nguồn baritone-1.20.0 lên tab Code chưa."
+            echo "::error::Không tìm thấy file gradlew hoặc baritone-1.20.0-vietnamese.zip trong repo!"
             exit 1
           fi
           PROJECT_DIR="$(dirname "$GRADLEW_PATH")"
