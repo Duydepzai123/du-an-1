@@ -1,3 +1,8 @@
+
+
+
+Biểu tượng YML
+build
 name: Build Baritone 1.20.0 Vietnamese (Fabric 26.3)
 
 on:
@@ -12,6 +17,18 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Find Baritone project directory
+        id: find_dir
+        run: |
+          GRADLEW_PATH="$(find . -maxdepth 4 -name gradlew | head -n 1)"
+          if [ -z "$GRADLEW_PATH" ]; then
+            echo "::error::Không tìm thấy file gradlew trong repo! Hãy kiểm tra đã tải mã nguồn baritone-1.20.0 lên tab Code chưa."
+            exit 1
+          fi
+          PROJECT_DIR="$(dirname "$GRADLEW_PATH")"
+          echo "dir=$PROJECT_DIR" >> "$GITHUB_OUTPUT"
+          echo "Đã tìm thấy dự án tại: $PROJECT_DIR"
+
       - name: Set up JDK 25 (Zulu)
         uses: actions/setup-java@v4
         with:
@@ -20,15 +37,15 @@ jobs:
           cache: gradle
 
       - name: Grant execute permission for gradlew
-        working-directory: baritone-1.20.0
+        working-directory: ${{ steps.find_dir.outputs.dir }}
         run: chmod +x gradlew
 
       - name: Build with Gradle
-        working-directory: baritone-1.20.0
+        working-directory: ${{ steps.find_dir.outputs.dir }}
         run: ./gradlew build -Pmod_version="1.20.0-vi"
 
       - name: Upload Baritone JARs
         uses: actions/upload-artifact@v4
         with:
           name: baritone-1.20.0-vi-jars
-          path: baritone-1.20.0/dist/
+          path: ${{ steps.find_dir.outputs.dir }}/dist/
