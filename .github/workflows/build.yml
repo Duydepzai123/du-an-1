@@ -5,6 +5,9 @@ on:
     branches: [ main, master ]
   workflow_dispatch:
 
+env:
+  PROJECT_DIR: litematica-autobuild-26.3
+
 jobs:
   build-windows-native:
     name: Build Rust DLL (Windows)
@@ -19,21 +22,21 @@ jobs:
       - name: Cache Cargo dependencies
         uses: Swatinem/rust-cache@v2
         with:
-          workspaces: rust_core
+          workspaces: ${{ env.PROJECT_DIR }}/rust_core
 
       - name: Run Rust unit tests
-        working-directory: rust_core
+        working-directory: ${{ env.PROJECT_DIR }}/rust_core
         run: cargo test
 
       - name: Build release DLL
-        working-directory: rust_core
+        working-directory: ${{ env.PROJECT_DIR }}/rust_core
         run: cargo build --release
 
       - name: Upload Windows DLL
         uses: actions/upload-artifact@v4
         with:
           name: native-windows
-          path: rust_core/target/release/litematica_autobuild_core.dll
+          path: ${{ env.PROJECT_DIR }}/rust_core/target/release/litematica_autobuild_core.dll
 
   build-linux-native:
     name: Build Rust SO (Linux)
@@ -48,21 +51,21 @@ jobs:
       - name: Cache Cargo dependencies
         uses: Swatinem/rust-cache@v2
         with:
-          workspaces: rust_core
+          workspaces: ${{ env.PROJECT_DIR }}/rust_core
 
       - name: Run Rust unit tests
-        working-directory: rust_core
+        working-directory: ${{ env.PROJECT_DIR }}/rust_core
         run: cargo test
 
       - name: Build release SO
-        working-directory: rust_core
+        working-directory: ${{ env.PROJECT_DIR }}/rust_core
         run: cargo build --release
 
       - name: Upload Linux SO
         uses: actions/upload-artifact@v4
         with:
           name: native-linux
-          path: rust_core/target/release/liblitematica_autobuild_core.so
+          path: ${{ env.PROJECT_DIR }}/rust_core/target/release/liblitematica_autobuild_core.so
 
   build-mod:
     name: Build Fabric 26.3 JAR (Java 25)
@@ -76,13 +79,13 @@ jobs:
         uses: actions/download-artifact@v4
         with:
           name: native-windows
-          path: fabric_mod/src/main/resources/natives
+          path: ${{ env.PROJECT_DIR }}/fabric_mod/src/main/resources/natives
 
       - name: Download Linux SO
         uses: actions/download-artifact@v4
         with:
           name: native-linux
-          path: fabric_mod/src/main/resources/natives
+          path: ${{ env.PROJECT_DIR }}/fabric_mod/src/main/resources/natives
 
       - name: Set up JDK 25
         uses: actions/setup-java@v4
@@ -96,7 +99,7 @@ jobs:
           gradle-version: current
 
       - name: Build Fabric Mod JAR
-        working-directory: fabric_mod
+        working-directory: ${{ env.PROJECT_DIR }}/fabric_mod
         run: gradle build --no-daemon
 
       - name: Upload Mod JAR Artifact
@@ -104,5 +107,5 @@ jobs:
         with:
           name: litematica-autobuild-rust-26.3-jar
           path: |
-            fabric_mod/build/libs/*.jar
-            !fabric_mod/build/libs/*-sources.jar
+            ${{ env.PROJECT_DIR }}/fabric_mod/build/libs/*.jar
+            !${{ env.PROJECT_DIR }}/fabric_mod/build/libs/*-sources.jar
